@@ -69,7 +69,7 @@ Open <http://localhost:3000>. (Node.js 18 or newer required.)
 2. Click **Add New → Project** and import your `mathfriend` GitHub repository. Leave the framework preset as **Other** and the build settings at their defaults (`vercel.json` in this repo routes requests to the Express app in `api/index.js`).
 3. Before deploying, open **Environment Variables** and add:
    - `GEMINI_API_KEY` = your key from Step 1
-   - `GEMINI_MODEL` = `gemini-2.0-flash` (optional)
+   - `GEMINI_MODEL` = `gemini-2.5-flash` (optional)
 4. Click **Deploy** and wait for the first deploy (about a minute).
 
 ### Step 4 — Share your link 🎉
@@ -90,7 +90,7 @@ portfolio, and resume!
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `GEMINI_API_KEY` | ✅ Yes | — | Google Gemini API key (free from AI Studio) |
-| `GEMINI_MODEL` | No | `gemini-2.0-flash` | Gemini model to use |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model to use |
 | `PORT` | No | `3000` | Port to listen on (Render sets this automatically) |
 
 ## 📁 Project structure

@@ -2,14 +2,13 @@
 # Docs: https://render.com/docs/blueprint-spec
 services:
   - type: web
-      name: mathfriend
-          runtime: node
-              plan: free
-                  buildCommand: npm install
-                      startCommand: npm start
-                          envVars:
-                                - key: GEMINI_API_KEY
-                                        sync: false # set this in the Render dashboard; never commit the real key
-                                              - key: GEMINI_MODEL
-                                                      value: gemini-2.0-flash
-                                                      
+    name: mathfriend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # set this in the Render dashboard; never commit the real key
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
