@@ -1,0 +1,19 @@
+{
+    "name": "mathfriend",
+    "version": "1.0.0",
+    "description": "MathFriend — a maths problem solver that explains like a friend. Type, paste, or upload a photo of any maths question and get a clear step-by-step explanation.",
+    "main": "server.js",
+    "type": "commonjs",
+    "scripts": {
+          "start": "node server.js"
+    },
+    "keywords": ["maths", "solver", "education", "gemini", "express"],
+    "author": "Mohammad Irfan",
+    "license": "MIT",
+    "engines": {
+          "node": ">=18"
+    },
+    "dependencies": {
+          "express": "^4.19.2"
+    }
+}
