@@ -227,6 +227,9 @@ app.post("/api/solve", async (req, res) => {
           generationConfig: {
             temperature: 0.4,
             responseMimeType: "application/json",
+            // Low thinking = much faster answers (default is medium).
+            thinkingConfig: { thinkingLevel: "LOW" },
+            maxOutputTokens: 4096,
           },
         }),
         signal: AbortSignal.timeout(60_000),
