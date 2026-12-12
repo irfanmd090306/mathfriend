@@ -127,6 +127,18 @@ function hideStatus() {
   statusBox.innerHTML = "";
 }
 
+$("#clearBtn").addEventListener("click", () => {
+  questionInput.value = "";
+  pendingImage = null;
+  imageInput.value = "";
+  imagePreview.classList.add("hidden");
+  solutionEl.classList.add("hidden");
+  solutionEl.innerHTML = "";
+  currentEntry = null;
+  hideStatus();
+  questionInput.focus();
+});
+
 solveBtn.addEventListener("click", solve);
 questionInput.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") solve();
