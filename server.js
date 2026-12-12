@@ -13,6 +13,32 @@ const express = require("express");
 
 const app = express();
 app.set("trust proxy", 1); // correct client IP behind Vercel/Render proxies
+app.disable("x-powered-by");
+
+// Security headers on every response.
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "font-src 'self' https://cdn.jsdelivr.net",
+      "img-src 'self' data: blob:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+    ].join("; ")
+  );
+  next();
+});
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
@@ -175,51 +201,66 @@ app.post("/api/solve", async (req, res) => {
       : "Solve the maths question shown in the photo.",
   });
 
-  const url =
-    `https://generativelanguage.googleapis.com/v1beta/models/` +
-    `${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
+  // Try the configured model first; if Gemini is overloaded (503/500),
+  // rate-limited (429) or the model is unavailable (404), fall back to
+  // a lighter model so solving keeps working during demand spikes.
+  const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+  const modelsToTry = [GEMINI_MODEL, FALLBACK_MODEL].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
 
-  let geminiRes;
-  try {
-    geminiRes = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: "application/json",
+  let geminiRes = null;
+  let lastErrorStatus = 0;
+  for (const model of modelsToTry) {
+    const url =
+      `https://generativelanguage.googleapis.com/v1beta/models/` +
+      `${encodeURIComponent(model)}:generateContent`;
+    try {
+      geminiRes = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY,
         },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-  } catch (err) {
-    console.error("Gemini request failed:", err.message);
-    return res.status(502).json({
-      error: "Could not reach the AI service. Please check your connection and try again.",
-    });
+        body: JSON.stringify({
+          contents: [{ role: "user", parts }],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: "application/json",
+          },
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (err) {
+      console.error(`Gemini request failed (${model}):`, err.message);
+      geminiRes = null;
+      lastErrorStatus = 0;
+      continue;
+    }
+    if (geminiRes.ok) break;
+    const detail = await geminiRes.text().catch(() => "");
+    console.error(`Gemini API error ${geminiRes.status} (${model}):`, detail.slice(0, 500));
+    lastErrorStatus = geminiRes.status;
+    geminiRes = null;
+    // Only retry on another model for overload / rate-limit / missing model.
+    if (![429, 404, 500, 503].includes(lastErrorStatus)) break;
   }
 
-  if (!geminiRes.ok) {
-    const detail = await geminiRes.text().catch(() => "");
-    console.error(`Gemini API error ${geminiRes.status}:`, detail.slice(0, 500));
-    if (geminiRes.status === 429) {
+  if (!geminiRes) {
+    if (lastErrorStatus === 429) {
       return res.status(429).json({
         error:
           "The free AI quota is busy right now (rate limit). Please wait a minute and try again.",
       });
     }
-    if (geminiRes.status === 400 || geminiRes.status === 403) {
+    if (lastErrorStatus === 400 || lastErrorStatus === 403) {
       return res.status(502).json({
         error:
           "The AI service rejected the request. The server's GEMINI_API_KEY may be invalid — check it in the hosting settings.",
       });
     }
     return res.status(502).json({
-      error: "The AI service returned an error. Please try again in a moment.",
+      error: "The AI service is busy right now. Please try again in a moment.",
     });
   }
 
