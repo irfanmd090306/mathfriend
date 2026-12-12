@@ -205,7 +205,9 @@ app.post("/api/solve", async (req, res) => {
   // rate-limited (429) or the model is unavailable (404), fall back to
   // a lighter model so solving keeps working during demand spikes.
   const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
-  const modelsToTry = [GEMINI_MODEL, FALLBACK_MODEL].filter(
+  // Fast model first (3.8 Flash is often overloaded/slow); configured
+  // model is the fallback if the fast one fails.
+  const modelsToTry = [FALLBACK_MODEL, GEMINI_MODEL].filter(
     (m, i, arr) => m && arr.indexOf(m) === i
   );
 
@@ -232,7 +234,7 @@ app.post("/api/solve", async (req, res) => {
             maxOutputTokens: 4096,
           },
         }),
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(45_000),
       });
     } catch (err) {
       console.error(`Gemini request failed (${model}):`, err.message);
