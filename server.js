@@ -15,7 +15,7 @@ const app = express();
 app.set("trust proxy", 1); // correct client IP behind Vercel/Render proxies
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 // Accept JSON bodies up to ~8 MB (photo uploads are base64-encoded).
 app.use(express.json({ limit: "8mb" }));
