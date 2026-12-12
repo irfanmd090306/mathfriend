@@ -49,13 +49,13 @@ Open <http://localhost:3000>. (Node.js 18 or newer required.)
 > Without a `GEMINI_API_KEY` the site still loads and the Topics section works;
 > the solver shows a clear "not configured" message.
 
-## 🌐 Deploy free (GitHub + Render) — get a public link
+## 🌐 Deploy free (GitHub + Vercel, no card) — get a public link
 
 ### Step 1 — Get a free Gemini API key
 
 1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in with your Google account.
 2. Click **Create API key** and copy the key.
-3. Keep it private — never paste it in chat, code, or GitHub. It goes only into Render's settings (Step 3).
+3. Keep it private — never paste it in chat, code, or GitHub. It goes only into Vercel's environment settings (Step 3).
 
 ### Step 2 — Put the code on GitHub
 
@@ -63,27 +63,27 @@ Open <http://localhost:3000>. (Node.js 18 or newer required.)
 2. Upload the project files: on the repo page choose **Add file → Upload files**, drag in everything from this project folder **except** `node_modules` and `.env`, then **Commit changes**.
    _(Or with git: `git init && git add . && git commit -m "MathFriend" && git branch -M main && git remote add origin https://github.com/irfanmd090306/mathfriend.git && git push -u origin main`)_
 
-### Step 3 — Deploy on Render (free)
+### Step 3 — Deploy on Vercel (free Hobby plan, no credit card)
 
-1. Sign up at [render.com](https://render.com) (you can sign in with GitHub).
-2. Click **New + → Web Service** and connect your `mathfriend` GitHub repository.
-3. Render auto-detects the settings from `render.yaml`. If asked, use:
-   - **Build command:** `npm install`
-   - **Start command:** `npm start`
-   - **Instance type:** Free
-4. Under **Environment variables**, add:
+1. Sign up at [vercel.com](https://vercel.com) with GitHub and choose the **Hobby** (free) plan.
+2. Click **Add New → Project** and import your `mathfriend` GitHub repository. Leave the framework preset as **Other** and the build settings at their defaults (`vercel.json` in this repo routes requests to the Express app in `api/index.js`).
+3. Before deploying, open **Environment Variables** and add:
    - `GEMINI_API_KEY` = your key from Step 1
-5. Click **Create Web Service** and wait for the first deploy (a few minutes).
+   - `GEMINI_MODEL` = `gemini-2.0-flash` (optional)
+4. Click **Deploy** and wait for the first deploy (about a minute).
 
 ### Step 4 — Share your link 🎉
 
-Render gives you a public URL like `https://mathfriend.onrender.com` — anyone
+Vercel gives you a public URL like `https://mathfriend.vercel.app` — anyone
 with the link can open it and solve questions. Add it to your LinkedIn post,
 portfolio, and resume!
 
-> ⏳ **Free-tier note:** Render's free service sleeps after ~15 minutes without
-> visitors, so the first load after a break can take 30–60 seconds to wake up.
-> After that it's fast. This is normal for free hosting.
+> ℹ️ **Free-tier note:** Vercel's Hobby plan is free for personal,
+> non-commercial projects and needs no credit card. The solver runs as a
+> serverless function, so there is no long sleep/wake-up wait.
+
+> Render also works with this repo (`render.yaml` is included), but Render
+> may ask for a payment card for verification even on its free plan.
 
 ## ⚙️ Environment variables
 

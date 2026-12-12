@@ -12,6 +12,7 @@ const path = require("path");
 const express = require("express");
 
 const app = express();
+app.set("trust proxy", 1); // correct client IP behind Vercel/Render proxies
 const PORT = process.env.PORT || 3000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
@@ -250,11 +251,17 @@ app.get("*", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-app.listen(PORT, () => {
-  console.log(`MathFriend running at http://localhost:${PORT}`);
-  if (!GEMINI_API_KEY) {
-    console.warn(
-      "WARNING: GEMINI_API_KEY is not set — /api/solve will return a configuration error."
-    );
-  }
-});
+// On Vercel the app runs as a serverless function (see api/index.js),
+// so only start a listening server locally / on Render-style hosts.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`MathFriend running at http://localhost:${PORT}`);
+    if (!GEMINI_API_KEY) {
+      console.warn(
+        "WARNING: GEMINI_API_KEY is not set — /api/solve will return a configuration error."
+      );
+    }
+  });
+}
+
+module.exports = app;
